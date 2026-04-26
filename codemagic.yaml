@@ -1,0 +1,66 @@
+# Codemagic build configuration
+# Documentazione: https://docs.codemagic.io/yaml-quick-start/building-a-flutter-app/
+#
+# Free tier: 500 minuti/mese su macOS M2.
+# Una build APK debug richiede 8-12 minuti, quindi ~40-60 build/mese gratis.
+
+workflows:
+  android-debug:
+    name: Cosola Totem - APK Debug
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      flutter: stable
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: 'main'
+          include: true
+          source: false
+    scripts:
+      - name: Inizializza piattaforma Android
+        script: |
+          # Genera la cartella android/ con tutto il boilerplate Flutter standard.
+          # I file che già esistono nel repo (pubspec.yaml, lib/main.dart) NON vengono sovrascritti.
+          flutter create \
+            --platforms=android \
+            --org=it.cosola \
+            --project-name=cosola_totem_test \
+            .
+
+      - name: Applica AndroidManifest custom (NFC + Internet)
+        script: |
+          cp config/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          echo "AndroidManifest.xml aggiornato con permessi NFC"
+
+      - name: Imposta minSdkVersion 21 (richiesto da NFC)
+        script: |
+          sed -i.bak 's/minSdkVersion = flutter.minSdkVersion/minSdkVersion = 21/' android/app/build.gradle.kts || \
+          sed -i.bak 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 21/' android/app/build.gradle || true
+
+      - name: Scarica dipendenze Flutter
+        script: flutter pub get
+
+      - name: Build APK debug
+        script: flutter build apk --debug
+
+      - name: Rinomina APK con timestamp
+        script: |
+          BUILD_TIME=$(date +"%Y%m%d-%H%M")
+          cp build/app/outputs/flutter-apk/app-debug.apk \
+             build/app/outputs/flutter-apk/cosola-totem-${BUILD_TIME}.apk
+
+    artifacts:
+      - build/**/outputs/**/*.apk
+      - flutter_drive.log
+
+    publishing:
+      # Per ricevere l'APK via email a ogni build, sostituisci con la tua email.
+      # Lasciando il placeholder, scaricherai l'APK dal dashboard Codemagic.
+      email:
+        recipients:
+          - INSERIRE_EMAIL_QUI@example.com
+        notify:
+          success: true
+          failure: true

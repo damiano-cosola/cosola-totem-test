@@ -1,0 +1,29 @@
+name: cosola_totem_test
+description: App test totem distributore Cosola - prototipo su Galaxy Tab S7
+publish_to: 'none'
+version: 0.2.0+2
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+  flutter: ">=3.22.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  flutter_riverpod: ^2.5.1
+  nfc_manager: ^3.5.0
+  go_router: ^14.2.0
+  intl: ^0.19.0
+  cupertino_icons: ^1.0.8
+  google_fonts: ^6.2.1
+  logger: ^2.4.0
+  shared_preferences: ^2.3.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
